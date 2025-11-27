@@ -1,0 +1,11 @@
+flask
+numpy
+pandas
+scikit-image
+opencv-python
+pillow
+scipy
+scikit-learn
+nibabel
+pydicom
+joblib

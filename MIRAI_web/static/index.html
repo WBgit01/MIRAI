@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MIRAI</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top" aria-label="Main navigation">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center" href="#home" data-scroll>
+        <img src="./images/MRI-logo1.png" alt="logo" class="logo-img">
+        <span class="ms-2 brand-name">MIRAI</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="mainNav">
+        <ul class="navbar-nav align-items-center">
+          <li class="nav-item"><a class="nav-link active" href="#home" data-scroll>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#demo" data-scroll>Try Demo</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about" data-scroll>About</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://github.com/WBgit01/MIRAI.git" target="_blank" rel="noopener noreferrer">Github</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO / HOME -->
+  <header id="home" class="hero container-fluid">
+    <div class="container-lg">
+      <div class="row align-items-center">
+        <div class="col-lg-6 col-md-7 hero-left text-white pt-6">
+          <h1 class="display-2 fw-bold hero-title">MIRAI</h1>
+          <p class="lead mt-4 hero-desc">
+            A simplified AI model for brain tumor detection using MRI data, presented as a demo MRI scan classifier with an integrated UI and model workflow for demonstration purposes.
+          </p>
+          <div class="mt-4 d-flex gap-3">
+            <a href="#demo" class="btn btn-primary btn-lg btn-pill" data-scroll id="getStartedBtn">Get Started</a>
+          </div>
+        </div>
+
+        <div class="col-lg-6 col-md-5 text-center hero-right">
+          <img src="./images/MRI-bg.png" alt="feature visual" class="hero-image img-fluid">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- DEMO SECTION -->
+  <section id="demo" class="section section-demo">
+    <div class="container-lg py-6">
+      <div class="row">
+        <div class="col-lg-10 mx-auto">
+          <h2 class="section-title text-center">MRI - BRAIN TUMOR DETECTOR</h2>
+            <p class="section-sub text-center mb-4">
+              Upload an MRI-style image (JPG, PNG, TIFF) or medical scan file (.dcm, .dicom, .nii, .nii.gz, .hdr, .img, .ima, .mgh, .mgz) to preview (when supported) and run the model — the backend returns a probability that the image is positive for tumor.
+            </p>
+
+
+
+          <div class="row g-4 align-items-start">
+
+            <div class="col-lg-6">
+              <div class="card demo-card p-3">
+                <label for="imageUpload" class="form-label mb-2">Upload an image</label>
+                  <input class="form-control" type="file" id="imageUpload"
+                        accept="image/*,.jpg,.jpeg,.png,.tif,.tiff,.dcm,.dicom,.nii,.nii.gz,.hdr,.img,.ima,.mgh,.mgz">
+                  <small class="text-center d-block mt-2">
+                    Supported preview: JPG, PNG, TIFF. Also accepts common MRI/DICOM & NIfTI files: <strong>.dcm .dicom .nii .nii.gz .hdr .img .ima .mgh .mgz</strong>.
+                    (If preview is unavailable for some medical formats the file will still be sent to the server for analysis.)
+                  </small>
+
+
+                <div class="mt-3 d-flex justify-content-center">
+                  <div class="preview-wrap" id="previewWrap" aria-live="polite" aria-label="Image preview area">
+                    <canvas id="previewCanvas" class="preview-canvas" aria-label="Image preview canvas"></canvas>
+                    <!-- keep img hidden (used for measuring only) -->
+                    <img id="previewImage" class="preview-img d-none" alt="preview" aria-hidden="true">
+                    <!-- scan overlay injected by JS when needed -->
+                  </div>
+                </div>
+
+                <div class="mt-3 text-center d-flex justify-content-center gap-2">
+                  <button id="analyzeBtn" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-magnifying-glass"></i> Analyze Image</button>
+                  <button id="resetBtn" class="btn btn-link btn-sm text-white"><i class="fa-solid fa-eraser"></i> Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Results -->
+            <div class="col-lg-6">
+              <div class="card demo-card p-3">
+                <h5 class="mb-3">Analysis Results</h5>
+
+                <!-- Progress bar (visible while scanning/analyzing) -->
+                <div class="mb-3" aria-hidden="false">
+                  <div class="progress" style="height:14px;">
+                    <div id="analyzeProgress" class="progress-bar" role="progressbar" style="width:0%">0%</div>
+                  </div>
+                </div>
+
+                <!-- Simple result fields -->
+                <div id="resultPanel" class="mb-2">
+                  <div class="result-row d-flex justify-content-between align-items-center py-2">
+                    <div class="result-label">Prediction</div>
+                    <div id="predValue" class="result-value">—</div>
+                  </div>
+                  <div class="result-row d-flex justify-content-between align-items-center py-2">
+                    <div class="result-label">Probability</div>
+                    <div id="probValue" class="result-value">—</div>
+                  </div>
+                  <div class="result-row d-flex justify-content-between align-items-center py-2">
+                    <div class="result-label">Confidence</div>
+                    <div id="confValue" class="result-value">—</div>
+                  </div>
+                </div>
+
+                <div id="resultSummary" class="mt-3 small text-muted">
+                  <p class="mb-1"><strong>Status:</strong> <span id="statusText">No image uploaded</span></p>
+                  <p class="mb-0"><strong>Notes:</strong> Model output shown below — probability is returned by the trained model. For definitive diagnosis, consult a healthcare professional.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- ABOUT SECTION -->
+<section id="about" class="section section-about">
+  <div class="container-lg py-6">
+    <div class="row">
+      <div class="col-lg-10 mx-auto">
+        <h2 class="section-title">About MIRAI</h2>
+
+        <p class="section-sub mb-4">
+          MIRAI is a simplified demonstration of a brain-tumor detection workflow: a trained classification model (created with Orange Data Mining)
+          runs on uploaded MRI-style scans and returns a probability that a tumor is present. This demo focuses on UX, model integration, and
+          visualization; it is not a clinical tool. For medical decisions always consult a qualified healthcare professional.
+        </p>
+
+        <div class="row align-items-center gy-4">
+          <div class="col-md-6">
+            <h5 class="mb-3">Dataset</h5>
+            <p class="mb-2 small text">
+              The model used in this demo was trained on a curated brain MRI dataset. You can view or download the dataset here:
+            </p>
+
+            <a id="datasetLink" href="https://www.kaggle.com/datasets/ahmedhamada0/brain-tumor-detection/data" target="_blank" rel="noopener noreferrer"
+               class="btn btn-outline-light btn-sm">
+              <i class="fa-solid fa-database me-2"></i> Dataset
+            </a>
+          </div>
+
+          <div class="col-md-6">
+            <h5 class="mb-3">Developers</h5>
+
+            <div class="d-flex gap-3">
+
+              <div class="dev-card d-flex gap-3 align-items-start">
+                <div>
+                  <div class="fw-bold">Willdel Bravo</div>
+                  <div class="small text">Lead Developer, Orange model building, Frontend and Backend integration.</div>
+                </div>
+              </div>
+
+
+              <div class="dev-card d-flex gap-3 align-items-start">
+                <div>
+                  <div class="fw-bold">John Carlos Laririt</div>
+                  <div class="small text">Dataset preparation, Documentation, QA Tester</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+  <!-- FOOTER -->
+  <footer class="py-4 text-center text small">
+    <div class="container">
+      © <span id="year"></span> MIRAI — demo.
+    </div>
+  </footer>
+
+  <!-- Bootstrap -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="app.js"></script>
+</body>
+</html>
